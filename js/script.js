@@ -1112,7 +1112,7 @@ function renderPaymentOptions() {
         const test = paymentSettings.foodMode === "sandbox";
         methods.push({
             value:"Cashfree", icon:"📱",
-            title:test ? "Test checkout (no real payment)" : "Pay via UPI App",
+            title:test ? "Test checkout (no real payment)" : "Cashfree Checkout",
             description:test ? "Cashfree Sandbox • Test orders only" : "Choose UPI in Cashfree checkout"
         });
     }
@@ -1120,8 +1120,8 @@ function renderPaymentOptions() {
         methods.push({
             value: "UPI QR",
             icon: "📷",
-            title: "Scan & Pay",
-            description: "Scan or download QR code"
+            title: "Pay Online",
+            description: "UPI QR, Google Pay, PhonePe or Paytm"
         });
 
     }
@@ -1937,6 +1937,8 @@ function renderOrderPayment(order) {
             pn: order.upiName,
             am: order.total.toFixed(2),
             cu: "INR",
+            ...(/^ORD_[a-f0-9]{32}$/i.test(order.id)
+                ? { tr: order.id.slice(4) } : {}),
             tn: "TableTap Order"
 
         }).toString().replace(/\+/g, "%20");
@@ -1988,58 +1990,59 @@ function renderOrderPayment(order) {
 
     qrSection.append(qr);
 
-    if (typeof QRCode !== "undefined") {
-
-        try {
-
-            new QRCode(qr, {
-
-                text: uri,
-                width: 200,
-                height: 200
-
-            });
-
-        } catch (error) {
-
-            console.error("QR generation error:", error);
-
-        }
+    try {
+        new QRCode(qr, {
+            text: uri,
+            width: 200,
+            height: 200,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } catch {
+        qr.textContent = "QR unavailable. Open a UPI app or copy the UPI ID below.";
     }
 
-    // DOWNLOAD QR CODE
+    // Keep the QR and the app links on one payment request.
+    const query = uri.slice(uri.indexOf("?") + 1);
+    const android = /Android/i.test(navigator.userAgent);
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const hint = document.createElement("p");
+    hint.style.cssText = "margin:14px 0 8px;text-align:center;font-size:14px;font-weight:700;";
+    hint.textContent = android || ios ? "Or pay with an installed UPI app" :
+        "Scan with Google Pay, PhonePe or Paytm on your phone";
+    qrSection.append(hint);
 
-    qrSection.append(
-
-        createButton("⬇ Download QR Code", () => {
-
-            const canvas = qr.querySelector("canvas");
-
-            const image = qr.querySelector("img");
-
-            const source = canvas
-                ? canvas.toDataURL("image/png")
-                : image?.src;
-
-            if (!source) {
-
-                alert("QR code is unavailable.");
-
-                return;
-            }
-
-            const download = document.createElement("a");
-
-            download.href = source;
-
-            download.download = `TableTap-${order.id}.png`;
-
-            download.click();
-
-        })
-
-    );
-
+    if (android || ios) {
+        const apps = [
+            ["Google Pay", "com.google.android.apps.nbu.paisa.user", "gpay://upi/pay?", "#1557aa"],
+            ["PhonePe", "com.phonepe.app", "phonepe://pay?", "#5f259f"],
+            ["Paytm", "net.one97.paytm", "paytmmp://pay?", "#003a70"]
+        ];
+        const choices = document.createElement("div");
+        choices.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px;width:100%;";
+        for (const [name, pkg, scheme, color] of apps) {
+            const link = document.createElement("a");
+            link.textContent = name;
+            link.href = android
+                ? "intent://pay?" + query + "#Intent;scheme=upi;package=" + pkg + ";end"
+                : scheme + query;
+            link.setAttribute("aria-label", "Pay ₹" + order.total.toFixed(2) + " with " + name);
+            link.style.cssText = "display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:700;color:white;background:" + color;
+            choices.append(link);
+        }
+        qrSection.append(choices);
+        if (android) {
+            const other = document.createElement("a");
+            other.href = uri;
+            other.textContent = "Other UPI apps";
+            other.style.cssText = "display:block;padding:12px;text-align:center;color:#165e4a;font-weight:700;";
+            qrSection.append(other);
+        }
+        const fallback = document.createElement("p");
+        fallback.style.cssText = "font-size:13px;line-height:1.5;text-align:center;margin:8px 0;";
+        fallback.textContent = "If an app won’t open, copy the UPI ID below. If debited, do not pay again. Ask the cafe to verify.";
+        qrSection.append(fallback);
+    }
     box.append(qrSection);
 
     // COPY UPI ID
