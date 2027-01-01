@@ -76,14 +76,13 @@ function getCafeId() {
 
 async function sendAdminRequest(payload) {
 
-    if (
-        !["127.0.0.1", "localhost"].includes(location.hostname) ||
-        location.port !== "5001"
-    ) {
-        throw new Error(
-            "Open http://127.0.0.1:5001/admin.html"
-        );
-    }
+   if (![
+    "http://127.0.0.1:5001",
+    "http://localhost:5001",
+    "https://tabletap-live.onrender.com"
+].includes(location.origin)) {
+    throw new Error("Unauthorized dashboard URL.");
+}
 
     const {
         action,
