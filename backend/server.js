@@ -160,7 +160,7 @@ app.use((error, req, res, next) => {
 
 // START SERVER
 
-app.listen(PORT, "127.0.0.1", () => {
+app.listen(PORT, process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1", () => {
     startReconciliation();
     console.log("========================================");
     console.log("TableTap Backend Server Running");
