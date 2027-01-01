@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TableTap | Digital Menu</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+
+        .ordering-notice[hidden] {
+            display: none !important;
+        }
+
+        .ordering-notice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 16px;
+            border: 1px solid #efdbc9;
+            border-radius: 13px;
+            background: #fff5eb;
+            color: #713c26;
+        }
+
+        .ordering-notice p {
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .ordering-notice button {
+            flex-shrink: 0;
+            min-height: 42px;
+            padding: 10px 14px;
+            border-radius: 9px;
+            border: 1px solid #e9cdbb;
+            background: white;
+            color: #8f4525;
+            font: inherit;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .add-button:disabled,
+        #checkout-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #payment-method[hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+
+            .ordering-notice {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="brand">
+
+            <div class="brand-icon">T</div>
+
+            <div>
+                <h2>TableTap</h2>
+                <span>YOUR TABLE. YOUR CHOICE.</span>
+            </div>
+
+        </div>
+
+        <div class="cart-logo-wrapper">
+
+            <div class="cafe-logo-fixed">
+
+                <img
+                    id="customer-cafe-logo"
+                    alt="Cafe Logo"
+                    style="display:none"
+                    onerror="this.style.display='none'">
+
+            </div>
+
+            <button class="cart-button" onclick="toggleCart()">
+
+                🛒 Cart
+
+                <span id="cart-count">0</span>
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="open-label">DIGITAL MENU</span>
+
+            <h1>
+                Welcome to
+                <span id="customer-cafe-name">My Cafe</span>
+            </h1>
+
+            <p>Freshly prepared. Beautifully served.</p>
+
+            <div class="cafe-contact">
+
+                <p>
+                    📞
+                    <span id="customer-cafe-phone">
+                        Contact Number
+                    </span>
+                </p>
+
+                <p>
+                    📍
+                    <span id="customer-cafe-address">
+                        Cafe Address
+                    </span>
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MENU SECTION -->
+
+    <section class="menu-section">
+
+        <div
+            class="ordering-notice"
+            id="ordering-notice"
+            aria-label="Ordering availability">
+
+            <p
+                id="ordering-notice-text"
+                role="status"
+                aria-live="polite">
+
+                Checking online ordering…
+
+            </p>
+
+            <button
+                type="button"
+                id="ordering-check-button">
+
+                Check again
+
+            </button>
+
+        </div>
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="eyebrow">
+                    EXPLORE OUR MENU
+                </span>
+
+                <h2>What are you craving?</h2>
+
+            </div>
+
+        </div>
+
+        <div class="search-box">
+
+            <span>🔍</span>
+
+            <input
+                type="text"
+                id="search-input"
+                placeholder="Search your favourite food...">
+
+        </div>
+
+        <div class="categories" id="categories">
+
+            <button
+                class="category active"
+                onclick="filterCategory('All', this)">
+
+                All
+
+            </button>
+
+        </div>
+
+        <div class="menu-grid" id="menu-grid"></div>
+
+    </section>
+
+
+    <!-- CART OVERLAY -->
+
+    <div
+        class="cart-overlay"
+        id="cart-overlay"
+        onclick="closeCart()">
+    </div>
+
+
+    <!-- CART PANEL -->
+
+    <aside class="cart-panel" id="cart-panel">
+
+        <div class="cart-header">
+
+            <h2>Your Cart</h2>
+
+            <button
+                type="button"
+                aria-label="Close cart"
+                onclick="closeCart()">
+
+                ✕
+
+            </button>
+
+        </div>
+
+        <div class="cart-items" id="cart-items">
+
+            <p class="empty-cart">
+                Your cart is empty.
+            </p>
+
+        </div>
+
+
+        <!-- CART FOOTER -->
+
+        <div class="cart-footer">
+
+            <div class="total-row">
+
+                <span>Total Amount</span>
+
+                <strong id="cart-total">₹0</strong>
+
+            </div>
+
+
+            <!-- CUSTOMER DETAILS -->
+
+            <div
+                class="customer-details"
+                id="customer-details">
+
+                <h3>Customer Details</h3>
+
+                <input
+                    id="customer-name"
+                    maxlength="100"
+                    placeholder="Enter your name">
+
+                <input
+                    id="table-number"
+                    maxlength="12"
+                    placeholder="Enter table number">
+
+                <input
+                    id="special-instructions"
+                    maxlength="500"
+                    placeholder="Special instructions (optional)">
+
+
+                <!-- NEW PAYMENT METHOD SECTION -->
+
+                <div class="payment-method-section">
+
+                    <h3 id="payment-method-heading">
+                        Select Payment Method
+                    </h3>
+
+                    <p class="payment-subtitle">
+                        Choose how you would like to pay
+                    </p>
+
+
+                    <!-- EXISTING PAYMENT SELECT FOR JS -->
+
+                    <select
+                        id="payment-method"
+                        aria-label="Payment method"
+                        disabled>
+                    </select>
+
+
+                    <!-- DYNAMIC PAYMENT CARDS -->
+
+                    <div
+                        id="payment-method-cards"
+                        class="payment-method-cards"
+                        role="group"
+                        aria-labelledby="payment-method-heading">
+
+                    </div>
+
+
+                    <!-- PAYMENT SECURITY NOTE -->
+
+                    <div class="payment-security">
+
+                        <span>🔒</span>
+
+                        <span>
+                            Verify recipient before paying
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHECKOUT -->
+
+            <p
+                id="checkout-note"
+                role="status">
+            </p>
+
+            <button
+                id="checkout-button"
+                class="checkout-button"
+                onclick="placeOrder()"
+                disabled>
+
+                Confirm Order →
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ORDER TRACKING -->
+
+    <section
+        class="order-tracking-section"
+        id="order-tracking-section"
+        style="display:none">
+
+        <div class="tracking-container">
+
+
+            <!-- ORDER CONFIRMATION -->
+
+            <div class="tracking-success">
+
+                <div class="success-icon">✓</div>
+
+                <span class="eyebrow">
+                    ORDER CONFIRMATION
+                </span>
+
+                <h2>Order received</h2>
+
+                <p>
+                    Check your order and payment status below.
+                </p>
+
+            </div>
+
+
+            <!-- ORDER SUMMARY -->
+
+            <div class="tracking-order-details">
+
+                <div class="tracking-heading">
+
+                    <h3>Order Summary</h3>
+
+                </div>
+
+                <div class="tracking-info-grid">
+
+                    <div class="tracking-info-item">
+
+                        <span>ORDER ID</span>
+
+                        <strong id="tracking-order-id">-</strong>
+
+                    </div>
+
+                    <div class="tracking-info-item">
+
+                        <span>CUSTOMER</span>
+
+                        <strong id="tracking-customer-name">-</strong>
+
+                    </div>
+
+                    <div class="tracking-info-item">
+
+                        <span>TABLE NUMBER</span>
+
+                        <strong id="tracking-table-number">-</strong>
+
+                    </div>
+
+                    <div class="tracking-info-item">
+
+                        <span>TOTAL AMOUNT</span>
+
+                        <strong id="tracking-total">-</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="tracking-items-wrapper">
+
+                    <h4>Ordered Items</h4>
+
+                    <div id="tracking-items"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT DETAILS -->
+
+            <div
+                class="tracking-order-details payment-details-card"
+                id="tracking-payment">
+
+            </div>
+
+
+            <!-- ORDER STATUS -->
+
+            <div class="tracking-status">
+
+                <div class="tracking-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            ORDER PROGRESS
+                        </span>
+
+                        <h3>Track Your Order</h3>
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="status-progress"
+                    id="status-progress">
+
+                    <div
+                        class="status-step"
+                        data-status="New">
+
+                        <span>1</span>
+
+                        <p>Received</p>
+
+                    </div>
+
+                    <div
+                        class="status-step"
+                        data-status="Accepted">
+
+                        <span>2</span>
+
+                        <p>Accepted</p>
+
+                    </div>
+
+                    <div
+                        class="status-step"
+                        data-status="Preparing">
+
+                        <span>3</span>
+
+                        <p>Preparing</p>
+
+                    </div>
+
+                    <div
+                        class="status-step"
+                        data-status="Ready">
+
+                        <span>4</span>
+
+                        <p>Ready</p>
+
+                    </div>
+
+                    <div
+                        class="status-step"
+                        data-status="Completed">
+
+                        <span>5</span>
+
+                        <p>Completed</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CURRENT STATUS -->
+
+                <div class="tracking-current-box">
+
+                    <span class="current-status-dot"></span>
+
+                    <div>
+
+                        <span>
+                            YOUR CURRENT ORDER STATUS
+                        </span>
+
+                        <h3 id="tracking-current-status">
+                            New
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <button
+                    class="checkout-button"
+                    onclick="checkOrderStatus(localStorage.getItem(CURRENT_ORDER_KEY))">
+
+                    Refresh status
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MOBILE CART BAR -->
+
+    <button
+        class="mobile-cart-bar"
+        id="mobile-cart-bar"
+        onclick="toggleCart()"
+        hidden>
+
+        <div>
+
+            <span id="mobile-cart-count">
+                0 Items
+            </span>
+
+            <strong id="mobile-cart-total">
+                ₹0
+            </strong>
+
+        </div>
+
+        <span>View Cart 🛒</span>
+
+    </button>
+
+
+    <!-- QR CODE LIBRARY -->
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+        integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer">
+    </script>
+
+
+    <!-- JAVASCRIPT FILES -->
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script src="js/images.js"></script>
+<script src="js/script.js?v=food-upi-1"></script>
+</body>
+
+</html>

@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TableTap | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="css/admin.css?v=reports2">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="admin-sidebar">
+
+        <div class="admin-brand">
+            <div class="brand-icon">T</div>
+            <h2>TableTap</h2>
+        </div>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav>
+            <a href="#" class="nav-link active" onclick="showSection('dashboard-section', this); return false;">📊 Dashboard</a>
+
+            <a href="#" class="nav-link" onclick="showSection('menu-section', this); return false;">🍔 Manage Menu</a>
+
+            <a href="#" class="nav-link" onclick="showSection('categories-section', this); return false;">📂 Categories</a>
+
+            <a href="#" class="nav-link" onclick="showSection('orders-section', this); return false;">🧾 Orders</a>
+
+            <a href="#" class="nav-link" onclick="showSection('reports-section', this); return false;">📈 Sales Reports</a>
+        </nav>
+
+        <p class="sidebar-label">SETTINGS</p>
+
+        <nav>
+            <a href="#" class="nav-link" id="renewal-nav" onclick="showSection('renewal-section', this); return false;">🔄 Renew Plan</a>
+            <a href="#" class="nav-link" onclick="showSection('profile-section', this); return false;">🏪 Cafe Profile</a>
+            <a href="#" class="nav-link"
+    onclick="showSection('qr-section', this); return false;">
+    📱 QR Code
+</a>
+
+            <a href="#" class="nav-link" onclick="showSection('payment-section', this); return false;">💳 Payment Settings</a>
+            <a href="#" class="nav-link" onclick="showSection('settings-section', this); return false;">⚙️ Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile">
+                <div class="profile-avatar">A</div>
+                <div>
+                    <strong>Admin</strong>
+                    <small>Cafe Owner</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+<div class="mobile-admin-bar"><strong>TableTap</strong><button type="button" id="admin-nav-toggle" aria-controls="admin-sidebar" aria-expanded="false">☰ Menu</button></div>
+
+        <!-- DASHBOARD SECTION -->
+        <section class="page-section" id="dashboard-section">
+        <section id="owner-subscription-card" class="owner-subscription-card" aria-label="Subscription status" hidden>
+            <div>
+                <div class="owner-subscription-heading">
+                    <strong>Subscription</strong>
+                    <span id="owner-subscription-status" class="subscription-badge"></span>
+                </div>
+                <p id="owner-subscription-detail" role="status">Checking subscription…</p>
+            </div>
+            <button type="button" id="owner-subscription-refresh" class="report-page-button">Refresh</button>
+        </section>
+
+
+
+            <header class="topbar">
+                <div>
+                    <h2>Dashboard Overview</h2>
+                    <p>Welcome back! Here's what's happening today.</p>
+                </div>
+
+                <span class="admin-tag">Administrator</span>
+            </header>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Orders</span>
+                    <h2 id="total-orders">—</h2>
+                    <small>All orders</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Order Value</span>
+                    <h2 id="total-revenue">—</h2>
+                    <small>All orders · not verified receipts</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Menu Items</span>
+                    <h2 id="total-items">—</h2>
+                    <small>Available items</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Pending Orders</span>
+                    <h2 id="pending-orders">—</h2>
+                    <small>Need attention</small>
+                </div>
+
+            </section>
+
+            <section class="content-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Welcome to TableTap</h2>
+                        <p>Manage your cafe from one place.</p>
+                    </div>
+                </div>
+
+                <p>Use the sidebar to manage your menu, categories, orders and cafe profile.</p>
+            </section>
+
+        </section>
+
+
+        <!-- MANAGE MENU SECTION -->
+        <section class="page-section" id="menu-section" style="display:none;">
+
+            <header class="topbar">
+                <div>
+                    <h2>Manage Menu</h2>
+                    <p>Add, edit and delete your cafe food items.</p>
+                </div>
+            </header>
+
+            <section class="content-card">
+
+                <div class="card-heading">
+                    <div>
+                        <h2>Menu Management</h2>
+                        <p>Manage your cafe food items and mark items in or out of stock.</p>
+                    </div>
+
+                    <button class="primary-button" onclick="openAddModal()">
+                        + Add New Item
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+    <tr>
+        <th>Image</th>
+        <th>Food Item</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Availability</th>
+        <th>Action</th>
+    </tr>
+</thead>
+
+                        <tbody id="menu-table-body"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- CATEGORIES SECTION -->
+        <section class="page-section" id="categories-section" style="display:none;">
+
+    <header class="topbar">
+        <div>
+            <h2>Categories</h2>
+            <p>Manage your food menu categories.</p>
+        </div>
+    </header>
+
+    <!-- ADD AND EDIT CATEGORY -->
+
+    <section class="content-card">
+
+        <div class="card-heading">
+            <div>
+                <h2 id="category-form-title">Add New Category</h2>
+                <p>Create or update your menu categories.</p>
+            </div>
+        </div>
+
+        <form id="category-form">
+
+            <input type="hidden" id="category-id">
+
+            <label for="category-name">Category Name</label>
+
+            <input
+                type="text"
+                id="category-name"
+                placeholder="Enter category name"
+                maxlength="80"
+                required
+            >
+
+            <button
+                type="submit"
+                class="primary-button"
+                id="category-submit-btn"
+            >
+                Add Category
+            </button>
+
+            <button
+                type="button"
+                class="secondary-button"
+                id="category-cancel-btn"
+                style="display:none;"
+            >
+                Cancel Edit
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- CATEGORY LIST -->
+
+    <section class="content-card">
+
+        <div class="card-heading">
+            <div>
+                <h2>Available Categories</h2>
+                <p>Manage your existing menu categories.</p>
+            </div>
+        </div>
+
+        <div id="category-list" class="category-list">
+
+            <p>Loading categories...</p>
+
+        </div>
+
+    </section>
+
+</section>
+
+
+        <!-- ORDERS SECTION -->
+        
+<section class="page-section" id="orders-section" style="display:none;">
+
+    <header class="topbar">
+        <div>
+            <h2>Orders</h2>
+            <p>Manage and track customer orders.</p>
+        </div>
+    </header>
+
+    <!-- Order Statistics -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <h2 id="orders-total-count">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>New Orders</h3>
+            <h2 id="orders-new-count">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Preparing</h3>
+            <h2 id="orders-preparing-count">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed</h3>
+            <h2 id="orders-completed-count">0</h2>
+        </div>
+
+    </div>
+
+    <!-- Order List -->
+    <section class="content-card">
+
+        <div class="card-heading">
+
+    <h2>All Customer Orders</h2>
+
+    <div class="order-action-buttons">
+
+        <button type="button"
+            id="order-sound-toggle"
+            class="order-sound-button"
+            aria-pressed="false"
+            onclick="toggleOrderSound()">
+            🔕 Enable Sound
+        </button>
+
+        <button type="button"
+            class="primary-button"
+            onclick="loadAdminOrders()">
+            Refresh Orders
+        </button>
+
+    </div>
+
+</div>
+
+        <div id="orders-list" class="orders-list">
+            <p>No orders received yet.</p>
+        </div>
+ 
+    </section>
+
+</section>
+
+
+        <!-- SALES REPORTS SECTION -->
+        <section class="page-section" id="reports-section" style="display:none;">
+            <header class="topbar">
+                <div>
+                    <h2>Sales Reports</h2>
+                    <p>Track daily and monthly order performance.</p>
+                </div>
+            </header>
+
+            <section class="content-card report-controls">
+                <form id="sales-report-form" class="report-filter">
+                    <div class="report-field">
+                        <label for="report-period">Report period</label>
+                        <select id="report-period">
+                            <option value="daily">Daily</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                    <div class="report-field" id="report-day-field">
+                        <label for="report-day">Select date</label>
+                        <input type="date" id="report-day" required>
+                    </div>
+                    <div class="report-field" id="report-month-field" hidden>
+                        <label for="report-month">Select month</label>
+                        <input type="month" id="report-month" disabled>
+                    </div>
+                    <button type="submit" id="report-load" class="primary-button">View Report</button>
+                    <button type="button" id="report-download" class="report-export" disabled>↓ Download Excel</button>
+                </form>
+                <p class="report-note">Dates are based on India Standard Time (IST).</p>
+                <p id="report-message" class="report-message" role="status" aria-live="polite"></p>
+            </section>
+
+            <div id="report-content" hidden>
+                <div class="report-period-heading">
+                    <h3 id="report-period-title"></h3>
+                    <p id="report-generated"></p>
+                </div>
+                <div id="report-summary" class="report-stats"></div>
+                <section class="content-card report-payments">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Payment Breakdown</h2>
+                            <p>Current payment status of non-cancelled orders in this period.</p>
+                        </div>
+                    </div>
+                    <div id="report-payment-grid" class="report-payment-grid"></div>
+                    <p class="report-note">UPI is marked paid by the cafe after checking bank credit. Cash totals are order values, not confirmed cash receipts.</p>
+                </section>
+                <section class="content-card" id="report-daily-card" hidden>
+                    <div class="card-heading">
+                        <div><h2>Day-by-day Sales</h2><p>Completed order value by date.</p></div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="report-table">
+                            <thead><tr><th>Date</th><th>Orders</th><th>Completed</th><th>Completed sales (₹)</th><th>Order value (₹)</th><th>Cancelled</th></tr></thead>
+                            <tbody id="report-daily-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="content-card">
+                    <div class="card-heading">
+                        <div><h2>Order Details</h2><p>Includes cancelled orders for reference.</p></div>
+                        <span id="report-order-count" class="report-count"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="report-table report-order-table">
+                            <thead><tr><th>Order ID</th><th>Date</th><th>Table</th><th>Order status</th><th>Method</th><th>Payment status</th><th>Amount (₹)</th></tr></thead>
+                            <tbody id="report-orders-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="report-pagination">
+                        <button type="button" id="report-prev" class="report-page-button" disabled>Previous</button>
+                        <span id="report-page-label"></span>
+                        <button type="button" id="report-next" class="report-page-button" disabled>Next</button>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- CAFE PROFILE SECTION -->
+        <section class="page-section" id="renewal-section" style="display:none" aria-label="Renew Plan">
+            <div class="content-card" id="renewal-panel" aria-live="polite"></div>
+        </section>
+
+        <section class="page-section" id="profile-section" style="display:none;">
+
+            <header class="topbar">
+                <div>
+                    <h2>Cafe Profile</h2>
+                    <p>Manage your cafe information.</p>
+                </div>
+            </header>
+
+            <section class="content-card business-profile">
+    <div class="business-cover"><span>TABLETAP / BUSINESS PROFILE</span><h2>Your cafe. Your identity.</h2></div>
+    <div class="business-identity"><div class="logo-preview-box"><span aria-hidden="true">☕</span><img id="cafe-logo-preview" alt="Cafe Logo Preview" style="display:none"></div><div><h2 id="profile-display-name">Your Cafe</h2><p>Cafe owner · Business profile</p></div></div>
+    <form id="cafe-profile-form">
+        <div class="profile-form-heading"><h2>Business Information</h2><p>Update the details displayed on your digital menu.</p></div>
+        <div class="profile-field"><label for="cafe-name">Cafe Name</label><input type="text" id="cafe-name" placeholder="Enter cafe name" required></div>
+        <div class="profile-field"><label for="cafe-phone">Contact Number</label><input type="tel" id="cafe-phone" placeholder="Enter contact number"></div>
+        <div class="profile-field profile-wide"><label for="cafe-address">Cafe Address</label><textarea id="cafe-address" placeholder="Enter cafe address"></textarea></div>
+        <div class="profile-field profile-wide image-upload-field">
+            <label for="cafe-logo-file">Cafe Logo</label>
+            <div class="image-picker-panel">
+                <label class="image-file-button" for="cafe-logo-file">📷 Choose Logo</label>
+                <input type="file" id="cafe-logo-file" class="image-file-input" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WEBP · Automatically compressed</small>
+                <p id="cafe-logo-status" class="image-picker-status" role="status" aria-live="polite">Choose a photo from your device.</p>
+                <button type="button" class="image-remove-button" id="cafe-logo-remove" hidden>Remove photo</button>
+                <details class="image-link-option"><summary>Or use an image link</summary><label for="cafe-logo-url">Logo image URL (optional)</label><input type="text" inputmode="url" id="cafe-logo-url" placeholder="https://..."></details>
+            </div>
+        </div>
+        <div class="profile-wide profile-actions"><button type="submit" class="primary-button">Save Profile</button></div>
+    </form>
+</section>
+
+        </section>
+
+        <!-- QR CODE SECTION -->
+
+<section class="page-section" id="qr-section" style="display:none;">
+
+    <header class="topbar">
+        <div>
+            <h2>Cafe QR Code</h2>
+            <p>Generate and manage your digital menu QR code.</p>
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h2>Your Digital Menu QR Code</h2>
+
+        <p>Customers can scan this QR code to access your cafe menu.</p>
+
+        <div id="cafe-qr-code"></div>
+
+        <label>Customer Menu Link</label>
+
+        <input type="text" id="cafe-menu-link" readonly>
+
+        <button class="primary-button" onclick="copyMenuLink()">
+            Copy Menu Link
+        </button>
+
+        <button class="primary-button" onclick="downloadQRCode()">
+            Download QR Code
+        </button>
+
+        <button class="primary-button" onclick="printQRCode()">
+            Print QR Code
+        </button>
+
+    </section>
+
+</section>
+
+        <section class="page-section" id="payment-section" style="display:none;">
+<header class="topbar"><div><h2>Payment Settings</h2><p>Receive payments directly in your cafe account.</p></div></header>
+<section class="content-card"><form id="payment-form">
+<fieldset id="payment-fields" disabled><legend>Payment methods</legend>
+<label class="payment-toggle"><input type="checkbox" id="payment-cash"> Cash / Pay at Counter</label>
+<label class="payment-toggle"><input type="checkbox" id="payment-online"> Online UPI</label>
+<label for="payment-upi-id">UPI ID</label><input id="payment-upi-id" type="text" maxlength="100" placeholder="name@bank">
+<label for="payment-upi-name">UPI account holder name</label><input id="payment-upi-name" type="text" maxlength="120">
+<p class="payment-note">Verify your UPI ID carefully. Payments go directly to your account. Check the actual bank credit before marking an order as paid.</p>
+<button class="primary-button" type="submit">Save Payment Settings</button></fieldset>
+<p id="payment-message" role="status"></p></form></section></section>
+<!-- SETTINGS SECTION -->
+        <section class="page-section" id="settings-section" style="display:none;">
+
+            <header class="topbar">
+                <div>
+                    <h2>Settings</h2>
+                    <p>Manage your dashboard settings.</p>
+                </div>
+            </header>
+
+            <section class="content-card password-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Update your own cafe login password.</p>
+                    </div>
+                </div>
+                <form id="change-password-form" class="password-form" autocomplete="on">
+                    <div class="report-field">
+                        <label for="current-password">Current password</label>
+                        <div class="password-input">
+                            <input type="password" id="current-password" autocomplete="current-password" maxlength="4096" required>
+                            <button type="button" class="password-visibility" data-password-target="current-password" aria-label="Show current password" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+                    <div class="report-field">
+                        <label for="new-password">New password</label>
+                        <div class="password-input">
+                            <input type="password" id="new-password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="password-rule">
+                            <button type="button" class="password-visibility" data-password-target="new-password" aria-label="Show new password" aria-pressed="false">Show</button>
+                        </div>
+                        <small id="password-rule">12–128 characters. Choose a unique password or passphrase.</small>
+                    </div>
+                    <div class="report-field">
+                        <label for="confirm-password">Confirm new password</label>
+                        <div class="password-input">
+                            <input type="password" id="confirm-password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                            <button type="button" class="password-visibility" data-password-target="confirm-password" aria-label="Show password confirmation" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+                    <p class="password-session-note">After saving, your cafe will be signed out on all devices. Log in again with the new password.</p>
+                    <p class="report-message" id="password-message" role="status" aria-live="polite"></p>
+                    <button type="submit" id="password-submit" class="primary-button">Change Password</button>
+                </form>
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ADD / EDIT ITEM MODAL -->
+<div class="modal-overlay" id="item-modal">
+
+    <div class="modal">
+
+        <div class="modal-heading">
+            <h2 id="modal-title">Add New Item</h2>
+            <button type="button" onclick="closeAddModal()">✕</button>
+        </div>
+
+        <form id="menu-form">
+
+            <input type="hidden" id="item-id">
+
+            <label>Food Item Name</label>
+            <input type="text" id="item-name"
+                placeholder="Enter food name" required>
+
+           <label for="item-category">Category</label>
+
+<select id="item-category" required>
+    <option value="">Select Category</option>
+</select>
+            <label>Price (₹)</label>
+            <input type="number" id="item-price"
+                placeholder="Enter price" min="1" required>
+
+            <label>Description</label>
+            <textarea id="item-description"
+                placeholder="Enter description" required></textarea>
+
+            <label for="item-image-file">Food Item Photo</label>
+            <div class="image-picker-panel item-image-picker">
+                <div class="item-photo-preview"><span>🍽️</span><img id="item-image-preview" alt="Food item photo preview" style="display:none"></div>
+                <label class="image-file-button" for="item-image-file">📷 Choose Photo</label>
+                <input type="file" id="item-image-file" class="image-file-input" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WEBP · Automatically compressed</small>
+                <p id="item-image-status" class="image-picker-status" role="status" aria-live="polite">Choose a photo from your device.</p>
+                <button type="button" class="image-remove-button" id="item-image-remove" hidden>Remove photo</button>
+                <details class="image-link-option"><summary>Or use an image link</summary><label for="item-image">Food image URL (optional)</label><input type="text" inputmode="url" id="item-image" placeholder="https://..."></details>
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button" class="cancel-button"
+                    onclick="closeAddModal()">Cancel</button>
+
+                <button type="submit" class="primary-button">
+                    Save Item
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- MASTER ADMIN SUBSCRIPTION MANAGEMENT -->
+<dialog id="subscription-dialog" class="subscription-dialog" aria-labelledby="subscription-dialog-title">
+    <div class="bill-toolbar">
+        <div>
+            <h2 id="subscription-dialog-title">Manage Subscription</h2>
+            <p id="subscription-dialog-cafe"></p>
+        </div>
+        <button type="button" id="subscription-close" class="bill-close" aria-label="Close subscription form">✕</button>
+    </div>
+    <form id="subscription-form" class="password-form">
+        <div class="subscription-current" id="subscription-current"></div>
+        <div class="report-field">
+            <label for="subscription-start">Subscription start</label>
+            <input id="subscription-start" type="date" required>
+        </div>
+        <div class="report-field">
+            <label for="subscription-expiry">Subscription expiry (inclusive)</label>
+            <input id="subscription-expiry" type="date" required>
+        </div>
+        <p class="report-note">Extend the expiry to renew an active subscription. For an expired cafe, choose a new start and expiry. Online ordering remains unavailable after expiry. Manual account suspension is separate.</p>
+        <p id="subscription-message" role="status" class="report-message"></p>
+        <button type="submit" id="subscription-save" class="primary-button">Save / Renew Subscription</button>
+    </form>
+</dialog>
+
+<!-- ITEMISED BILL PREVIEW -->
+<dialog id="bill-dialog" class="bill-dialog" aria-labelledby="bill-title">
+    <div class="bill-toolbar">
+        <div>
+            <h2 id="bill-title">Order Bill</h2>
+            <p>Preview and print an itemised bill.</p>
+        </div>
+        <button type="button" id="bill-close" class="bill-close" aria-label="Close bill preview">✕</button>
+    </div>
+    <div class="bill-options">
+        <div>
+            <label for="bill-paper">Paper size</label>
+            <select id="bill-paper">
+                <option value="80mm">80 mm thermal</option>
+                <option value="58mm">58 mm thermal</option>
+                <option value="a4">A4 / PDF</option>
+            </select>
+        </div>
+        <button type="button" id="bill-print" class="primary-button" disabled>Print / Save PDF</button>
+    </div>
+    <p id="bill-message" class="bill-message" role="status"></p>
+    <div id="bill-preview" class="bill-preview"></div>
+    <p class="bill-help">Select the matching paper size in the printer settings. Reopen the bill after changing order or payment status.</p>
+</dialog>
+
+<!-- Only this container is visible when printing the bill. -->
+<div id="bill-print-root" aria-hidden="true"></div>
+
+<!-- QR Code Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- Admin JavaScript -->
+<script src="js/images.js"></script>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script src="js/admin.js?v=reports2"></script>
+
+</body>
+</html>
+
+
