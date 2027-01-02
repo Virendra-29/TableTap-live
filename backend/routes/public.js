@@ -38,6 +38,38 @@ function reject(code, error) {
     return { ok: false, code, error };
 }
 
+// A generic UPI intent is not bank authentication or proof of payment.
+// Never copy static QR mode/purpose or accept merchant fields from the buyer.
+function upiIntentForOrder(order) {
+    if (order.payment_method !== "Online UPI" ||
+        order.payment_status !== "Verification Pending" ||
+        order.order_status === "Cancelled" ||
+        !/^ORD_[a-f0-9]{32}$/i.test(order.order_id)) return null;
+
+    const pa = order.upi_id?.trim();
+    const pn = order.upi_name?.trim();
+    const amount = Number(order.total_amount);
+    if (!pa || !pn || !Number.isFinite(amount) || amount <= 0) return null;
+
+    const params = new URLSearchParams({
+        pa, pn, am: amount.toFixed(2), cu: "INR",
+        tr: order.order_id.slice(4), tn: "TableTap Order"
+    });
+
+    // Optional: only configure a bank-confirmed merchant VPA + MCC pair.
+    // Bind the code to both the cafe and the saved payee, including on retries.
+    if (/^[A-Z0-9]{1,20}$/.test(order.cafe_id)) {
+        const prefix = "FOOD_" + order.cafe_id + "_UPI_";
+        const vpa = process.env[prefix + "VPA"]?.trim();
+        const mcc = process.env[prefix + "MCC"]?.trim();
+        if (vpa?.toLowerCase() === pa.toLowerCase() &&
+            mcc && /^[0-9]{4}$/.test(mcc) && mcc !== "0000") {
+            params.set("mc", mcc);
+        }
+    }
+    return "upi://pay?" + params.toString().replace(/\+/g, "%20");
+}
+
 async function orderResponse(db, order) {
 
     const result = await db.query(`
@@ -62,6 +94,7 @@ async function orderResponse(db, order) {
         paymentStatus: order.payment_status,
         upiId: order.upi_id,
         upiName: order.upi_name,
+        upiIntentUri: upiIntentForOrder(order),
         items: result.rows.map(item => ({
             ...item,
             id: item.id === null ? null : String(item.id),
@@ -422,7 +455,7 @@ router.post("/", express.text({
         const paymentStatus =
     paymentMethod === "Online UPI"
         ? "Verification Pending"
-        : "Pending";;
+        : "Pending";
 
         const orderResult = await db.query(`
             INSERT INTO orders (
@@ -458,8 +491,8 @@ router.post("/", express.text({
             instructions,
             paymentMethod,
             paymentStatus,
-            paymentMethod === "Online UPI" ? cafe.upi_id : null,
-            paymentMethod === "Online UPI" ? cafe.upi_name : null,
+            paymentMethod === "Online UPI" ? cafe.upi_id.trim() : null,
+            paymentMethod === "Online UPI" ? cafe.upi_name.trim() : null,
             fingerprint, paymentMethod === "Cashfree" ? modeFor(cafeId) : null
         ]);
 

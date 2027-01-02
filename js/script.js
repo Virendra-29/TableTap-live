@@ -1566,7 +1566,9 @@ button.textContent = "Placing order…";
 
             upiId: result.upiId,
 
-            upiName: result.upiName
+            upiName: result.upiName,
+            // Optional order-specific link issued by the merchant provider via the backend.
+            upiIntentUri: result.upiIntentUri ?? null
         };
 
         if (
@@ -1872,6 +1874,34 @@ function renderCashfreePayment(order, box) {
     box.append(verifyButton);
 }
 
+// Keep the scan QR separate. Never copy a static QR's mode or invent merchant codes.
+// Optional create-order response: upiIntentUri = "upi://pay?...".
+// The backend must authenticate the provider, bind tr to this order and verify settlement.
+// These client checks only catch malformed or mismatched links.
+function getAppPaymentUri(order, qrUri) {
+    const raw = order.upiIntentUri;
+    if (raw == null) return qrUri; // Existing direct links for legacy orders.
+    if (typeof raw !== "string" || raw.length > 4096 ||
+        !/^upi:\/\/pay\?[^#\s\x00-\x1f\x7f]+$/.test(raw) ||
+        /%(?![0-9a-f]{2})/i.test(raw)) return null;
+
+    const params = new URLSearchParams(raw.slice(10));
+    const seen = new Set();
+    for (const [key, value] of params) {
+        const name = key.toLowerCase();
+        if (!/^[a-z][a-z0-9_]*$/i.test(key) || seen.has(name) ||
+            /[\x00-\x1f\x7f]/.test(value)) return null;
+        seen.add(name);
+    }
+    const amount = params.get("am");
+    if (params.get("pa")?.toLowerCase() !== order.upiId.trim().toLowerCase() ||
+        !params.get("pn")?.trim() || !params.get("tr")?.trim() ||
+        params.get("cu") !== "INR" ||
+        !/^\d+(?:\.\d{1,2})?$/.test(amount) ||
+        Number(amount) !== order.total) return null;
+    return raw; // Preserve original encoding and any provider signature.
+}
+
 function renderOrderPayment(order) {
 
     const box = document.getElementById("tracking-payment");
@@ -1913,8 +1943,9 @@ function renderOrderPayment(order) {
     }
 
     if (
-        !order.upiId ||
-        !order.upiName ||
+        typeof order.upiId !== "string" || !order.upiId.trim() ||
+        typeof order.upiName !== "string" || !order.upiName.trim() ||
+        !Number.isFinite(order.total) ||
         !(order.total > 0)
     ) {
         box.append("Contact cafe for payment details.");
@@ -1998,11 +2029,10 @@ function renderOrderPayment(order) {
             correctLevel: QRCode.CorrectLevel.M
         });
     } catch {
-        qr.textContent = "QR unavailable. Open a UPI app or copy the UPI ID below.";
+        qr.textContent = "QR unavailable. Check with the cafe before paying.";
     }
 
-    // Keep the QR and the app links on one payment request.
-    const query = uri.slice(uri.indexOf("?") + 1);
+    const appUri = getAppPaymentUri(order, uri);
     const android = /Android/i.test(navigator.userAgent);
     const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -2012,7 +2042,10 @@ function renderOrderPayment(order) {
         "Scan with Google Pay, PhonePe or Paytm on your phone";
     qrSection.append(hint);
 
-    if (android || ios) {
+    if ((android || ios) && !appUri) {
+        hint.textContent = "App payment details do not match this order or are incomplete. Check with the cafe before paying.";
+    } else if (android || ios) {
+        const query = appUri.slice(appUri.indexOf("?") + 1);
         const apps = [
             ["Google Pay", "com.google.android.apps.nbu.paisa.user", "gpay://upi/pay?", "#1557aa"],
             ["PhonePe", "com.phonepe.app", "phonepe://pay?", "#5f259f"],
@@ -2033,14 +2066,14 @@ function renderOrderPayment(order) {
         qrSection.append(choices);
         if (android) {
             const other = document.createElement("a");
-            other.href = uri;
+            other.href = appUri;
             other.textContent = "Other UPI apps";
             other.style.cssText = "display:block;padding:12px;text-align:center;color:#165e4a;font-weight:700;";
             qrSection.append(other);
         }
         const fallback = document.createElement("p");
         fallback.style.cssText = "font-size:13px;line-height:1.5;text-align:center;margin:8px 0;";
-        fallback.textContent = "If an app won’t open, copy the UPI ID below. If debited, do not pay again. Ask the cafe to verify.";
+        fallback.textContent = "Security decline? Check payment history and contact your UPI app support. If pending or debited, do not pay again.";
         qrSection.append(fallback);
     }
     box.append(qrSection);
